@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 40% 98%;
+    --foreground: 224 50% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 50% 12%;
+    --primary: 246 80% 60%;
+    --primary-foreground: 0 0% 100%;
+    --muted: 220 24% 94%;
+    --muted-foreground: 220 12% 42%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 68% 38%;
+    --success-foreground: 0 0% 100%;
+    --border: 220 20% 88%;
+    --input: 220 20% 86%;
+    --ring: 246 80% 60%;
+    --radius: 0.85rem;
+  }
+
+  .dark {
+    --background: 224 44% 7%;
+    --foreground: 220 30% 96%;
+    --card: 224 40% 10%;
+    --card-foreground: 220 30% 96%;
+    --primary: 246 85% 68%;
+    --primary-foreground: 224 44% 7%;
+    --muted: 222 30% 16%;
+    --muted-foreground: 220 14% 65%;
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 62% 46%;
+    --success-foreground: 224 44% 7%;
+    --border: 222 26% 20%;
+    --input: 222 26% 24%;
+    --ring: 246 85% 68%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-2xl border border-border bg-card/80 shadow-xl shadow-black/5 backdrop-blur-xl;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 bg-clip-text text-transparent;
+  }
+
+  .page-glow {
+    background:
+      radial-gradient(52rem 32rem at 12% -8%, hsl(246 85% 60% / 0.14), transparent 60%),
+      radial-gradient(46rem 30rem at 100% 0%, hsl(280 85% 60% / 0.12), transparent 55%);
+  }
+
+  .dark .page-glow {
+    background:
+      radial-gradient(52rem 32rem at 12% -8%, hsl(246 85% 60% / 0.18), transparent 60%),
+      radial-gradient(46rem 30rem at 100% 0%, hsl(280 85% 60% / 0.14), transparent 55%);
+  }
+}
