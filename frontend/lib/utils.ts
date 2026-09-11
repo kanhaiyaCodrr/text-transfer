@@ -12,7 +12,7 @@ export function apiBaseUrl(): string {
     // Sandbox preview: backend listens on port 4000 under the same sandbox host.
     return `https://${window.location.host.replace(/^\d+-/, '4000-')}`;
   }
-  return 'http://localhost:4000';
+  return 'https://text-transfer-backend.onrender.com';
 }
 
 /** Public origin used to build share links / QR payloads. */
