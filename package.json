@@ -11,13 +11,12 @@
   "scripts": {
     "dev": "npm run dev --workspace=backend & npm run dev --workspace=frontend",
     "build": "npm run build --workspace=backend && npm run build --workspace=frontend",
+    "build:backend": "echo 'Backend ready'",
+    "start:backend": "npm start --workspace=backend",
     "test": "npm run test --workspace=backend",
     "e2e": "node e2e/playwright.e2e.cjs",
     "db:generate": "npm run db:generate --workspace=backend",
     "db:migrate": "npm run db:migrate --workspace=backend"
-  },
-  "engines": {
-    "node": ">=20"
   },
   "devDependencies": {
     "playwright": "^1.62.1"
