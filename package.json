@@ -4,9 +4,7 @@
   "private": true,
   "description": "Secure, temporary text transfer between devices via WebRTC DataChannels with Socket.IO signaling.",
   "workspaces": [
-    "shared",
-    "backend",
-    "frontend"
+    "backend"
   ],
   "scripts": {
     "dev": "npm run dev --workspace=backend & npm run dev --workspace=frontend",

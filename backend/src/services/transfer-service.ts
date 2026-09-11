@@ -1,4 +1,4 @@
-import type { TransferInfo } from '@text-transfer/shared';
+import type { TransferInfo } from '../shared.js';
 import { env } from '../env.js';
 import { generateSecureToken, generateTransferCode, normalizeCode } from '../lib/codes.js';
 import type { SessionStore } from '../db/redis.js';

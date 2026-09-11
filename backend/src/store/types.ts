@@ -1,4 +1,4 @@
-import type { TransferStatus } from '@text-transfer/shared';
+import type { TransferStatus } from '../shared.js';
 
 export interface StoredTransfer {
   id: number;

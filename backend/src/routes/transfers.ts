@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync, FastifyReply } from 'fastify';
-import { TTL_OPTIONS } from '@text-transfer/shared';
+import { TTL_OPTIONS } from '../shared.js';
 import { env, iceServers } from '../env.js';
 import { buildCreateTransferSchema, consumeSchema, lookupSchema, tokenParamSchema } from '../validation/schemas.js';
 import type { TransferService } from '../services/transfer-service.js';

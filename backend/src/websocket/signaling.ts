@@ -18,7 +18,7 @@ import type {
   ClientToServerEvents,
   ServerToClientEvents,
   TransferRole,
-} from '@text-transfer/shared';
+} from '../shared.js';
 import type { TransferService } from '../services/transfer-service.js';
 import { toInfo } from '../services/transfer-service.js';
 import type { TransferStore } from '../store/types.js';

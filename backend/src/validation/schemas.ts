@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { TTL_OPTIONS } from '@text-transfer/shared';
+import { TTL_OPTIONS } from '../shared.js';
 
 const ttlValues = TTL_OPTIONS.map((o) => o.value) as [number, ...number[]];
 
