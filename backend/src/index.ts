@@ -26,18 +26,30 @@ async function main() {
     trustProxy: true,
   });
 
-  // ── CORS: configured origins; in development also accept sandbox previews ─
+  // ── CORS: allow configured origins + any netlify.app preview/production ─
   const allowed = corsOrigins();
   await app.register(cors, {
     origin: (origin, cb) => {
-      if (!origin) return cb(null, true); // same-origin / curl / health checks
-      if (allowed.includes(origin)) return cb(null, true);
-      if (env.NODE_ENV !== 'production' && /\.e2b\.app$/.test(new URL(origin).hostname)) {
-        return cb(null, true);
+      if (!origin) return cb(null, true);
+      if (allowed.includes(origin) || allowed.includes('*')) return cb(null, true);
+      try {
+        const parsed = new URL(origin);
+        if (
+          parsed.hostname.endsWith('netlify.app') ||
+          parsed.hostname === 'localhost' ||
+          parsed.hostname === '127.0.0.1' ||
+          /\.e2b\.app$/.test(parsed.hostname)
+        ) {
+          return cb(null, true);
+        }
+      } catch {
+        /* invalid url */
       }
-      cb(new Error('Origin not allowed by CORS'), false);
+      return cb(null, false);
     },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
   await app.register(helmet, {
@@ -108,7 +120,7 @@ async function main() {
 
   // ── Socket.IO signaling (attached to the same HTTP server) ───────────────
   const io = createSignalingServer(app.server, {
-    cors: { origin: allowed },
+    cors: { origin: true },
     transfers: transferService,
     store,
     log: app.log,
