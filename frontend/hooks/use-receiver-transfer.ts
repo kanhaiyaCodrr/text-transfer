@@ -40,7 +40,19 @@ export function useReceiverTransfer(token: string) {
 
   const socketRef = useRef<AppSocket | null>(null);
   const pcRef = useRef<RTCPeerConnection | null>(null);
-  const iceRef = useRef<IceServerConfig[]>([{ urls: 'stun:stun.l.google.com:19302' }]);
+  const iceRef = useRef<IceServerConfig[]>([
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    {
+      urls: [
+        'turn:openrelay.metered.ca:80',
+        'turn:openrelay.metered.ca:443',
+        'turns:openrelay.metered.ca:443?transport=tcp',
+      ],
+      username: 'openrelayproject',
+      credential: 'openrelayproject',
+    },
+  ]);
+  const candidateQueueRef = useRef<RTCIceCandidateInit[]>([]);
   const assemblerRef = useRef(new TextAssembler());
   const doneRef = useRef(false);
 
@@ -54,6 +66,7 @@ export function useReceiverTransfer(token: string) {
     (socket: AppSocket, tk: string) => {
       const old = pcRef.current;
       old?.close();
+      candidateQueueRef.current = [];
 
       const pc = new RTCPeerConnection({ iceServers: iceRef.current });
       pcRef.current = pc;
@@ -138,6 +151,18 @@ export function useReceiverTransfer(token: string) {
         try {
           const pc = createPeer(socket, token);
           await pc.setRemoteDescription({ type: 'offer', sdp });
+
+          // Drain any early ICE candidates received while setting remote description
+          const queued = candidateQueueRef.current;
+          candidateQueueRef.current = [];
+          for (const cand of queued) {
+            try {
+              await pc.addIceCandidate(cand);
+            } catch (err) {
+              console.error('drain addIceCandidate failed', err);
+            }
+          }
+
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
           socket.emit('webrtc:answer', { token, sdp: answer.sdp ?? '' });
@@ -148,10 +173,15 @@ export function useReceiverTransfer(token: string) {
         }
       });
       socket.on('webrtc:ice-candidate', async ({ candidate }) => {
-        try {
-          await pcRef.current?.addIceCandidate(candidate as RTCIceCandidateInit);
-        } catch (err) {
-          console.error('addIceCandidate failed', err);
+        const pc = pcRef.current;
+        if (pc && pc.remoteDescription) {
+          try {
+            await pc.addIceCandidate(candidate as RTCIceCandidateInit);
+          } catch (err) {
+            console.error('addIceCandidate failed', err);
+          }
+        } else {
+          candidateQueueRef.current.push(candidate as RTCIceCandidateInit);
         }
       });
       socket.on('transfer:peer-disconnected', () => {

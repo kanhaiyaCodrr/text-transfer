@@ -51,16 +51,28 @@ export function corsOrigins(): string[] {
     .filter(Boolean);
 }
 
-/** ICE server list handed to browsers. TURN is only included when fully configured. */
+/** ICE server list handed to browsers. Includes TURN relay for symmetric NAT/firewall traversal. */
 export function iceServers() {
-  const servers: { urls: string; username?: string; credential?: string }[] = [
-    { urls: env.STUN_SERVER_URL },
+  const servers: { urls: string | string[]; username?: string; credential?: string }[] = [
+    { urls: [env.STUN_SERVER_URL, 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] },
   ];
   if (env.TURN_SERVER_URL && env.TURN_USERNAME && env.TURN_PASSWORD) {
     servers.push({
       urls: env.TURN_SERVER_URL,
       username: env.TURN_USERNAME,
       credential: env.TURN_PASSWORD,
+    });
+  } else {
+    // Default fallback TURN relay (Open Relay by Metered) to guarantee traversal
+    // across strict educational/corporate firewalls, LAN isolation, and symmetric NAT.
+    servers.push({
+      urls: [
+        'turn:openrelay.metered.ca:80',
+        'turn:openrelay.metered.ca:443',
+        'turns:openrelay.metered.ca:443?transport=tcp',
+      ],
+      username: 'openrelayproject',
+      credential: 'openrelayproject',
     });
   }
   return servers;
