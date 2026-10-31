@@ -11,6 +11,7 @@ export interface ApiDeps {
   transfers: TransferService;
   store: TransferStore;
   sessions: SessionStore;
+  notifyComplete?: (token: string) => void;
 }
 
 const ERROR_STATUS: Record<string, number> = {
@@ -126,6 +127,7 @@ export const apiRoutes: FastifyPluginAsync<ApiDeps> = async (app, opts) => {
     const existing = await store.getByToken(parsed.data.token);
     if (!existing) return sendError(reply, 'transfer_not_found');
     const { consumed } = await transfers.complete(parsed.data.token);
+    opts.notifyComplete?.(parsed.data.token);
     reply.send({ success: true, consumed });
   });
 };

@@ -122,9 +122,6 @@ async function main() {
     }
   });
 
-  // ── Routes ───────────────────────────────────────────────────────────────
-  await app.register(apiRoutes, { transfers: transferService, store, sessions });
-
   // ── Socket.IO signaling (attached to the same HTTP server) ───────────────
   const io = createSignalingServer(app.server, {
     cors: { origin: true },
@@ -132,6 +129,13 @@ async function main() {
     store,
     log: app.log,
   });
+
+  const notifyComplete = (token: string) => {
+    io.to(`transfer:${token}`).emit('transfer:complete', { consumed: true });
+  };
+
+  // ── Routes ───────────────────────────────────────────────────────────────
+  await app.register(apiRoutes, { transfers: transferService, store, sessions, notifyComplete });
 
   const shutdown = async () => {
     app.log.info('Shutting down…');

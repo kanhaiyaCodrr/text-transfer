@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { IceServerConfig, TransferInfo, TransferPhase } from '@text-transfer/shared';
 import { parseAck } from '@text-transfer/shared';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { createSocket, type AppSocket } from '@/lib/socket';
 import { isWebRtcSupported, sendChunks } from '@/lib/webrtc-utils';
 
@@ -188,6 +188,10 @@ export function useSenderTransfer() {
             candidateQueueRef.current.push(candidate as RTCIceCandidateInit);
           }
         });
+        socket.on('transfer:complete', () => {
+          teardownPeer();
+          setPhase('complete');
+        });
         socket.on('transfer:expired', () => setPhase('expired'));
         socket.on('transfer:error', ({ message }) =>
           setPhase('error', { error: message }),
@@ -242,6 +246,29 @@ export function useSenderTransfer() {
       teardownPeer();
     };
   }, [teardownPeer]);
+
+  // Fallback poll: detect when transfer is consumed/delivered even if WebRTC/Socket drops
+  useEffect(() => {
+    if (!state.transfer || state.phase === 'complete' || state.phase === 'expired' || state.phase === 'error') {
+      return;
+    }
+    const token = state.transfer.token;
+    const interval = setInterval(async () => {
+      try {
+        const res = await api.getTransfer(token);
+        if (res.transfer.status === 'consumed') {
+          teardownPeer();
+          setPhase('complete');
+        }
+      } catch (err) {
+        if (err instanceof ApiError && (err.code === 'transfer_consumed' || err.status === 410)) {
+          teardownPeer();
+          setPhase('complete');
+        }
+      }
+    }, 2000);
+    return () => clearInterval(interval);
+  }, [state.transfer, state.phase, setPhase, teardownPeer]);
 
   return { state, createTransfer, reset, markExpired };
 }

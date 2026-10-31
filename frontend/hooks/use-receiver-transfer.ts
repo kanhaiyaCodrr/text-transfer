@@ -139,8 +139,17 @@ export function useReceiverTransfer(token: string) {
       if (transfer.text) {
         doneRef.current = true;
         setState({ phase: 'complete', error: null, transfer, text: transfer.text });
-        if (transfer.oneTime) {
-          api.consume(token).catch(() => undefined);
+        api.consume(token).catch(() => undefined);
+        try {
+          const socket = createSocket();
+          socketRef.current = socket;
+          socket.on('connect', () => {
+            socket.emit('transfer:join', { token, role: 'receiver' }, () => {
+              socket.emit('transfer:complete', { token });
+            });
+          });
+        } catch {
+          /* ignore socket error on immediate complete */
         }
         return;
       }
