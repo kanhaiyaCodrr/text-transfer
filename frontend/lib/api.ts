@@ -41,8 +41,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+let configPromise: Promise<{ success: true } & AppConfig> | null = null;
+
 export const api = {
-  config: () => request<{ success: true } & AppConfig>('/api/config'),
+  config: () => {
+    if (!configPromise) {
+      configPromise = request<{ success: true } & AppConfig>('/api/config').catch((err) => {
+        configPromise = null;
+        throw err;
+      });
+    }
+    return configPromise;
+  },
 
   createTransfer: (payload: { text: string; ttlSeconds: number; oneTime: boolean }) =>
     request<{ success: true; transfer: TransferInfo }>('/api/transfers', {

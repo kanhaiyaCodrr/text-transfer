@@ -8,37 +8,54 @@ import { Button } from '@/components/ui/button';
 import { downloadTextFile, transferUrl } from '@/lib/utils';
 
 export function QrDisplay({ token }: { token: string }) {
-  const [dataUrl, setDataUrl] = useState<string>('');
+  const [svgHtml, setSvgHtml] = useState<string>('');
   const url = transferUrl(token);
 
   useEffect(() => {
     let active = true;
-    QRCode.toDataURL(url, {
-      width: 480,
-      margin: 2,
+    QRCode.toString(url, {
+      type: 'svg',
+      margin: 1,
       errorCorrectionLevel: 'M',
       color: { dark: '#0f172a', light: '#ffffff' },
     })
-      .then((u) => {
-        if (active) setDataUrl(u);
+      .then((svg) => {
+        if (active) setSvgHtml(svg);
       })
       .catch(() => toast.error('Could not generate the QR code.'));
+
     return () => {
       active = false;
     };
   }, [url]);
 
+  const handleDownload = async () => {
+    try {
+      const dataUrl = await QRCode.toDataURL(url, {
+        width: 600,
+        margin: 2,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#0f172a', light: '#ffffff' },
+      });
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `text-transfer-${token.slice(0, 8)}.png`;
+      a.click();
+    } catch {
+      toast.error('Could not download QR code.');
+    }
+  };
+
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="rounded-2xl bg-white p-4 shadow-inner" aria-label="QR code for this transfer">
-        {dataUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={dataUrl}
-            alt="Scan this QR code to open the transfer on another device"
-            className="h-44 w-44 sm:h-52 sm:w-52"
-            width={480}
-            height={480}
+      <div
+        className="flex items-center justify-center rounded-2xl bg-white p-3 shadow-inner"
+        aria-label="QR code for this transfer"
+      >
+        {svgHtml ? (
+          <div
+            className="h-44 w-44 sm:h-52 sm:w-52 [&>svg]:h-full [&>svg]:w-full"
+            dangerouslySetInnerHTML={{ __html: svgHtml }}
           />
         ) : (
           <div className="h-44 w-44 animate-pulse-soft rounded-lg bg-slate-200 sm:h-52 sm:w-52" />
@@ -47,16 +64,10 @@ export function QrDisplay({ token }: { token: string }) {
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => {
-          if (!dataUrl) return;
-          const a = document.createElement('a');
-          a.href = dataUrl;
-          a.download = `text-transfer-${token.slice(0, 8)}.png`;
-          a.click();
-        }}
+        onClick={handleDownload}
         aria-label="Download QR code as PNG"
       >
-        <Download /> Download QR
+        <Download className="mr-1.5 h-4 w-4" /> Download QR
       </Button>
     </div>
   );

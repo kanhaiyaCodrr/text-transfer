@@ -9,7 +9,11 @@ export async function createTransferStore(): Promise<TransferStore> {
   if (env.MYSQL_DATABASE_URL) {
     const store = new MysqlTransferStore(env.MYSQL_DATABASE_URL);
     try {
-      const ok = await store.ping();
+      const pingPromise = store.ping();
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Connection timed out')), 2500),
+      );
+      const ok = await Promise.race([pingPromise, timeoutPromise]);
       if (ok) {
         console.log('[store] MySQL transfer store connected.');
         return store;

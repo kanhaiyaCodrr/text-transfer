@@ -32,6 +32,7 @@ export class MysqlTransferStore implements TransferStore {
       uri: url,
       connectionLimit: 10,
       enableKeepAlive: true,
+      connectTimeout: 2000,
       // mysql2 receives Date objects and handles them as DATETIME.
       dateStrings: false,
     });

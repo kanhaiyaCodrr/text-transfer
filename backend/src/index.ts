@@ -34,10 +34,17 @@ async function main() {
       if (allowed.includes(origin) || allowed.includes('*')) return cb(null, true);
       try {
         const parsed = new URL(origin);
+        const isPrivateLan =
+          /^192\.168\./.test(parsed.hostname) ||
+          /^10\./.test(parsed.hostname) ||
+          /^172\.(1[6-9]|2\d|3[01])\./.test(parsed.hostname) ||
+          parsed.hostname.endsWith('.local');
+
         if (
           parsed.hostname.endsWith('netlify.app') ||
           parsed.hostname === 'localhost' ||
           parsed.hostname === '127.0.0.1' ||
+          isPrivateLan ||
           /\.e2b\.app$/.test(parsed.hostname)
         ) {
           return cb(null, true);

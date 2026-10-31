@@ -7,11 +7,28 @@ export function cn(...inputs: ClassValue[]) {
 
 /** Base URL of the backend API + Socket.IO server. */
 export function apiBaseUrl(): string {
-  if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
-  if (typeof window !== 'undefined' && /\.e2b\.app$/.test(window.location.hostname)) {
-    // Sandbox preview: backend listens on port 4000 under the same sandbox host.
-    return `https://${window.location.host.replace(/^\d+-/, '4000-')}`;
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    const isLocal =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host.endsWith('.local') ||
+      /^192\.168\./.test(host) ||
+      /^10\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+
+    if (isLocal) {
+      const protocol = window.location.protocol;
+      return `${protocol}//${host}:4000`;
+    }
+
+    if (/\.e2b\.app$/.test(host)) {
+      // Sandbox preview: backend listens on port 4000 under the same sandbox host.
+      return `https://${window.location.host.replace(/^\d+-/, '4000-')}`;
+    }
   }
+
+  if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
   return 'https://text-transfer-backend.onrender.com';
 }
 

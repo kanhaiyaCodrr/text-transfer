@@ -131,14 +131,19 @@ export function useSenderTransfer() {
       }
       setState({ phase: 'creating', error: null, transfer: null });
       try {
-        const config = await api.config().catch(() => null);
-        if (config?.iceServers) iceRef.current = config.iceServers;
-
-        const { transfer } = await api.createTransfer({
+        // Fire transfer creation immediately without waiting for config
+        const transferPromise = api.createTransfer({
           text,
           ttlSeconds: opts.ttlSeconds,
           oneTime: opts.oneTime,
         });
+
+        // Ensure ICE config is loaded concurrently in the background
+        api.config().then((config) => {
+          if (config?.iceServers) iceRef.current = config.iceServers;
+        }).catch(() => undefined);
+
+        const { transfer } = await transferPromise;
         textRef.current = text;
         tokenRef.current = transfer.token;
 
