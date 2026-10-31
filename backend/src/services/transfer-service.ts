@@ -16,6 +16,7 @@ export function toInfo(t: StoredTransfer): TransferInfo {
     ttlSeconds: Math.round((t.expiresAt.getTime() - t.createdAt.getTime()) / 1000),
     oneTime: t.oneTime,
     status: t.status,
+    text: t.text ?? undefined,
   };
 }
 
@@ -25,8 +26,8 @@ export class TransferService {
     private sessions: SessionStore,
   ) {}
 
-  /** Create a new transfer session. The text itself is never received or stored. */
-  async create(params: { textLength: number; ttlSeconds: number; oneTime: boolean }) {
+  /** Create a new transfer session. */
+  async create(params: { text?: string; textLength: number; ttlSeconds: number; oneTime: boolean }) {
     const ttl = params.ttlSeconds;
     const expiresAt = new Date(Date.now() + ttl * 1000);
 
@@ -43,6 +44,7 @@ export class TransferService {
       secureToken: token,
       oneTime: params.oneTime,
       textLength: params.textLength,
+      text: params.text ?? null,
       expiresAt,
     });
 

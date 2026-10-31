@@ -7,6 +7,7 @@ export interface StoredTransfer {
   status: TransferStatus;
   oneTime: boolean;
   textLength: number;
+  text?: string | null;
   createdAt: Date;
   expiresAt: Date;
   consumedAt: Date | null;
@@ -17,6 +18,7 @@ export interface NewTransfer {
   secureToken: string;
   oneTime: boolean;
   textLength: number;
+  text?: string | null;
   expiresAt: Date;
 }
 

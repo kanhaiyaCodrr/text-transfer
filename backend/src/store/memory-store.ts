@@ -20,6 +20,7 @@ export class MemoryTransferStore implements TransferStore {
       status: 'active',
       oneTime: input.oneTime,
       textLength: input.textLength,
+      text: input.text ?? null,
       createdAt: new Date(),
       expiresAt: input.expiresAt,
       consumedAt: null,

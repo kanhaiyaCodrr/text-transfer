@@ -41,6 +41,7 @@ export interface TransferInfo {
   ttlSeconds: number;
   oneTime: boolean;
   status: TransferStatus;
+  text?: string;
 }
 
 export interface AppConfig {

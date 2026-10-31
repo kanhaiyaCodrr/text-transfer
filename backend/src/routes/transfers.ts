@@ -87,6 +87,7 @@ export const apiRoutes: FastifyPluginAsync<ApiDeps> = async (app, opts) => {
     const ttl = ttlSeconds ?? env.DEFAULT_TTL_SECONDS;
 
     const transfer = await transfers.create({
+      text,
       textLength: text.length,
       ttlSeconds: ttl,
       oneTime: oneTime ?? true,

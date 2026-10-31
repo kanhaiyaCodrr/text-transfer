@@ -136,6 +136,14 @@ export function useReceiverTransfer(token: string) {
       if (config?.iceServers) iceRef.current = config.iceServers;
 
       const { transfer } = await api.getTransfer(token);
+      if (transfer.text) {
+        doneRef.current = true;
+        setState({ phase: 'complete', error: null, transfer, text: transfer.text });
+        if (transfer.oneTime) {
+          api.consume(token).catch(() => undefined);
+        }
+        return;
+      }
       setState((s) => ({ ...s, transfer }));
 
       const socket = createSocket();

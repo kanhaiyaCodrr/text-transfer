@@ -16,6 +16,7 @@ function toStored(r: TransferRecord): StoredTransfer {
     status: r.status,
     oneTime: r.oneTime,
     textLength: r.textLength,
+    text: r.text ?? null,
     createdAt: r.createdAt,
     expiresAt: r.expiresAt,
     consumedAt: r.consumedAt,
@@ -48,6 +49,7 @@ export class MysqlTransferStore implements TransferStore {
         status: 'active',
         oneTime: input.oneTime,
         textLength: input.textLength,
+        text: input.text ?? null,
         expiresAt: input.expiresAt,
       });
     // mysql2 returns a ResultSetHeader whose insertId is the new auto-increment id.

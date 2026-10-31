@@ -12,6 +12,7 @@ import {
   mysqlEnum,
   mysqlTable,
   int,
+  mediumtext,
   uniqueIndex,
   varchar,
 } from 'drizzle-orm/mysql-core';
@@ -28,6 +29,7 @@ export const transfers = mysqlTable(
     oneTime: boolean('one_time').notNull().default(true),
     /** Metadata only: size of the payload that will travel over WebRTC. */
     textLength: int('text_length', { unsigned: true }).notNull().default(0),
+    text: mediumtext('text'),
     createdAt: datetime('created_at', { mode: 'date', fsp: 3 })
       .notNull()
       .$defaultFn(() => new Date()),
